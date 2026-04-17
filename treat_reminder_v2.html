@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hey... You Promised!! 👀🍕</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Fredoka+One&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --y: #FFD93D; --o: #FF6B35; --pk: #FF4D6D;
+      --pu: #845EC2; --bl: #4FC3F7; --gr: #56CFB2;
+      --cr: #FFF8E7; --dk: #2B2B2B; --wh: #fff;
+    }
+    *{ margin:0; padding:0; box-sizing:border-box; }
+    body{ font-family:'Baloo 2',cursive; background:var(--cr); overflow-x:hidden; min-height:100vh; }
+
+    /* ANIMATED BG */
+    .bg{ position:fixed; inset:0; z-index:0; pointer-events:none;
+      background: radial-gradient(ellipse at 20% 20%, #ffd93d22 0%, transparent 50%),
+                  radial-gradient(ellipse at 80% 80%, #ff6b3522 0%, transparent 50%),
+                  radial-gradient(ellipse at 60% 30%, #845ec222 0%, transparent 40%); }
+    .dots{ position:fixed; inset:0; pointer-events:none; z-index:0;
+      background-image: radial-gradient(#FFD93D55 1.5px, transparent 1.5px), radial-gradient(#FF6B3533 1.5px, transparent 1.5px);
+      background-size:50px 50px, 80px 80px; animation:bgMove 10s linear infinite; }
+    @keyframes bgMove{ to{ background-position:50px 50px, 80px 80px; } }
+
+    /* FLOATERS */
+    .floaters{ position:fixed; inset:0; pointer-events:none; z-index:1; }
+    .floater{ position:absolute; animation:floatUp linear infinite; }
+    @keyframes floatUp{
+      0%  { transform:translateY(105vh) rotate(0deg); opacity:0; }
+      10% { opacity:.45; }
+      90% { opacity:.45; }
+      100%{ transform:translateY(-10vh) rotate(360deg); opacity:0; }
+    }
+
+    /* LAYOUT */
+    .main{ position:relative; z-index:10; max-width:640px; margin:0 auto; padding:1.6rem 1rem 5rem; display:flex; flex-direction:column; gap:1.4rem; align-items:center; }
+
+    /* CARD BASE */
+    .card{ width:100%; border:4px solid var(--dk); border-radius:26px; box-shadow:6px 6px 0 var(--dk); padding:1.3rem 1.6rem; }
+
+    /* ── HEADER ── */
+    .header{ background:var(--pk); text-align:center; overflow:hidden; position:relative; }
+    .header::before{ content:''; position:absolute; inset:0;
+      background:repeating-linear-gradient(-45deg,transparent,transparent 12px,rgba(255,255,255,.07) 12px,rgba(255,255,255,.07) 24px); }
+    .header .chip{ display:inline-block; background:var(--y); color:var(--dk); border:3px solid var(--dk); border-radius:999px; font-size:.7rem; font-weight:800; padding:.15rem .8rem; letter-spacing:.1em; text-transform:uppercase; margin-bottom:.5rem; }
+    .header h1{ font-family:'Fredoka One',cursive; font-size:clamp(1.9rem,7vw,2.8rem); color:var(--wh); text-shadow:3px 3px 0 var(--dk); line-height:1.1; }
+    .header .sub{ color:#ffe4ec; font-size:.92rem; font-weight:600; margin-top:.3rem; }
+    .bounce-emoji{ display:inline-block; animation:bounce 1s ease-in-out infinite; }
+    @keyframes bounce{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+    /* ── INTRO MESSAGE ── */
+    .intro-card{ background:var(--wh); }
+    .intro-card .from-tag{ font-size:.7rem; font-weight:800; text-transform:uppercase; letter-spacing:.1em; color:#aaa; margin-bottom:.4rem; }
+    .message-bubble{ background:var(--y); border:3px solid var(--dk); border-radius:18px 18px 18px 4px; padding:.9rem 1.1rem; font-size:1rem; font-weight:600; line-height:1.6; color:var(--dk); position:relative; }
+    .message-bubble .hi{ font-family:'Fredoka One',cursive; font-size:1.3rem; color:var(--o); }
+    .reply-row{ display:flex; gap:.6rem; margin-top:.9rem; flex-wrap:wrap; }
+    .reply-btn{ background:var(--cr); border:2.5px solid var(--dk); border-radius:999px; padding:.35rem .85rem; font-family:'Baloo 2',cursive; font-weight:700; font-size:.82rem; cursor:pointer; box-shadow:3px 3px 0 var(--dk); transition:transform .1s,box-shadow .1s; }
+    .reply-btn:hover{ transform:translate(-2px,-2px); box-shadow:5px 5px 0 var(--dk); }
+    .reply-btn:active{ transform:translate(1px,1px); box-shadow:1px 1px 0 var(--dk); }
+    .reply-btn.lit{ background:var(--gr); color:var(--wh); border-color:var(--dk); }
+    #reply-response{ margin-top:.7rem; font-weight:700; font-size:.95rem; min-height:1.4rem; color:var(--pu); display:none; }
+
+    /* ── PROMISE METER ── */
+    .meter-card{ background:var(--pu); text-align:center; }
+    .meter-card h3{ font-family:'Fredoka One',cursive; color:var(--y); font-size:1.15rem; text-shadow:2px 2px 0 rgba(0,0,0,.25); margin-bottom:.9rem; }
+    .meter-wrap{ background:rgba(255,255,255,.2); border:3px solid var(--dk); border-radius:999px; height:28px; overflow:hidden; position:relative; }
+    .meter-fill{ height:100%; background:linear-gradient(90deg,var(--y),var(--o)); border-radius:999px; transition:width 1.2s cubic-bezier(.34,1.56,.64,1); position:relative; }
+    .meter-fill::after{ content:'🍕'; position:absolute; right:-14px; top:50%; transform:translateY(-50%); font-size:1.4rem; }
+    .meter-label{ color:var(--y); font-size:.82rem; font-weight:700; margin-top:.5rem; }
+    .meter-btns{ display:flex; gap:.6rem; justify-content:center; margin-top:.9rem; flex-wrap:wrap; }
+    .meter-btn{ background:var(--wh); color:var(--pu); border:3px solid var(--dk); border-radius:14px; padding:.45rem 1rem; font-family:'Fredoka One',cursive; font-size:.9rem; cursor:pointer; box-shadow:4px 4px 0 var(--dk); transition:transform .1s,box-shadow .1s; }
+    .meter-btn:hover{ transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--dk); }
+    .meter-btn:active{ transform:translate(1px,1px); box-shadow:2px 2px 0 var(--dk); }
+
+    /* ── WHEN WILL YOU KEEP IT? ── */
+    .when-card{ background:var(--o); }
+    .when-card h3{ font-family:'Fredoka One',cursive; color:var(--wh); text-shadow:2px 2px 0 var(--dk); font-size:1.15rem; margin-bottom:.9rem; }
+    .when-options{ display:grid; grid-template-columns:1fr 1fr; gap:.7rem; }
+    .when-btn{ background:var(--wh); border:3px solid var(--dk); border-radius:16px; padding:.7rem .6rem; text-align:center; cursor:pointer; box-shadow:4px 4px 0 var(--dk); transition:transform .12s,box-shadow .12s; }
+    .when-btn:hover{ transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--dk); }
+    .when-btn:active{ transform:translate(1px,1px); box-shadow:1px 1px 0 var(--dk); }
+    .when-btn.picked{ background:var(--y); border-color:var(--dk); transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--dk); }
+    .when-btn .icon{ font-size:1.6rem; }
+    .when-btn .wlabel{ font-size:.78rem; font-weight:800; color:var(--dk); margin-top:.2rem; }
+    #when-response{ margin-top:.8rem; background:var(--wh); border:3px solid var(--dk); border-radius:16px; padding:.7rem 1rem; font-weight:700; font-size:.92rem; color:var(--dk); display:none; box-shadow:3px 3px 0 var(--dk); }
+
+    /* ── MOOD CHECK ── */
+    .mood-card{ background:var(--wh); }
+    .mood-card h3{ font-family:'Fredoka One',cursive; color:var(--pk); font-size:1.1rem; margin-bottom:.8rem; }
+    .mood-row{ display:flex; gap:.6rem; justify-content:center; flex-wrap:wrap; }
+    .mood-btn{ font-size:1.8rem; width:58px; height:58px; border:3px solid var(--dk); border-radius:50%; background:var(--cr); cursor:pointer; box-shadow:4px 4px 0 var(--dk); display:flex; align-items:center; justify-content:center; transition:transform .12s,box-shadow .12s; }
+    .mood-btn:hover{ transform:scale(1.15) rotate(-5deg); }
+    .mood-btn:active{ transform:scale(.95); }
+    .mood-btn.active{ background:var(--y); transform:scale(1.2) rotate(5deg); box-shadow:5px 5px 0 var(--dk); }
+    #mood-response{ margin-top:.8rem; text-align:center; font-weight:700; font-size:.95rem; color:var(--pu); min-height:1.4rem; display:none; }
+
+    /* ── FOOD PICKER ── */
+    .food-card{ background:var(--bl); }
+    .food-card h3{ font-family:'Fredoka One',cursive; color:var(--dk); font-size:1.1rem; margin-bottom:.8rem; text-shadow:1px 1px 0 rgba(255,255,255,.5); }
+    .food-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; }
+    .food-btn{ background:var(--wh); border:3px solid var(--dk); border-radius:16px; padding:.7rem .4rem; text-align:center; cursor:pointer; box-shadow:4px 4px 0 var(--dk); transition:transform .12s,box-shadow .12s; }
+    .food-btn:hover{ transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--dk); }
+    .food-btn.chosen{ background:var(--gr); transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--dk); }
+    .food-btn .ficon{ font-size:1.8rem; }
+    .food-btn .fname{ font-size:.7rem; font-weight:800; margin-top:.2rem; color:var(--dk); }
+    #food-response{ margin-top:.8rem; font-weight:700; font-size:.9rem; color:var(--dk); min-height:1.4rem; display:none; background:var(--wh); border:3px solid var(--dk); border-radius:14px; padding:.6rem .9rem; box-shadow:3px 3px 0 var(--dk); }
+
+    /* ── EXCUSE GENERATOR ── */
+    .excuse-card{ background:var(--y); }
+    .excuse-card h3{ font-family:'Fredoka One',cursive; color:var(--dk); font-size:1.1rem; margin-bottom:.3rem; }
+    .excuse-card .sub2{ font-size:.82rem; color:#666; margin-bottom:.8rem; font-weight:600; }
+    .excuse-display{ background:var(--wh); border:3px solid var(--dk); border-radius:16px; padding:.8rem 1rem; min-height:48px; font-weight:700; font-size:.92rem; color:var(--dk); margin-bottom:.8rem; box-shadow:3px 3px 0 var(--dk); line-height:1.5; }
+    .excuse-display.crossed{ text-decoration:line-through; color:#aaa; }
+    .excuse-btn-row{ display:flex; gap:.6rem; flex-wrap:wrap; }
+    .exc-btn{ flex:1; min-width:120px; background:var(--o); color:var(--wh); border:3px solid var(--dk); border-radius:14px; padding:.5rem .8rem; font-family:'Fredoka One',cursive; font-size:.9rem; cursor:pointer; box-shadow:4px 4px 0 var(--dk); transition:transform .1s,box-shadow .1s; text-align:center; }
+    .exc-btn:hover{ transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--dk); }
+    .exc-btn:active{ transform:translate(1px,1px); box-shadow:1px 1px 0 var(--dk); }
+    .exc-btn.bust{ background:var(--pk); }
+
+    /* ── COUNTDOWN ── */
+    .cd-card{ background:var(--pu); text-align:center; }
+    .cd-card h3{ font-family:'Fredoka One',cursive; color:var(--y); font-size:1.1rem; text-shadow:2px 2px 0 rgba(0,0,0,.25); margin-bottom:.9rem; }
+    .cd-grid{ display:flex; gap:.7rem; justify-content:center; flex-wrap:wrap; }
+    .cd-unit{ background:var(--wh); border:3px solid var(--dk); border-radius:14px; width:76px; padding:.5rem .3rem; box-shadow:4px 4px 0 var(--dk); }
+    .cd-unit .num{ font-family:'Fredoka One',cursive; font-size:2rem; color:var(--pu); line-height:1; }
+    .cd-unit .un{ font-size:.65rem; font-weight:800; text-transform:uppercase; color:#999; margin-top:.1rem; letter-spacing:.05em; }
+    .date-row{ margin-top:1rem; display:flex; flex-direction:column; align-items:center; gap:.4rem; }
+    .date-row label{ color:#ddd; font-size:.82rem; font-weight:700; }
+    .date-row input{ font-family:'Baloo 2',cursive; font-weight:700; font-size:.9rem; border:3px solid var(--dk); border-radius:12px; padding:.4rem .8rem; background:var(--wh); color:var(--dk); text-align:center; box-shadow:3px 3px 0 var(--dk); outline:none; cursor:pointer; }
+    .status-pill{ display:inline-flex; align-items:center; gap:.4rem; background:var(--wh); border:3px solid var(--dk); border-radius:999px; padding:.35rem 1rem; font-weight:700; font-size:.82rem; color:var(--dk); box-shadow:3px 3px 0 var(--dk); margin-top:.8rem; }
+    .dot{ width:9px; height:9px; border-radius:50%; background:var(--gr); animation:pulse 1.1s ease-in-out infinite; }
+    @keyframes pulse{ 0%,100%{transform:scale(1)} 50%{transform:scale(1.6)} }
+
+    /* ── PINKY PROMISE BTN ── */
+    .pinky-btn{ width:100%; background:var(--pk); color:var(--wh); border:4px solid var(--dk); border-radius:20px; padding:1rem 1.5rem; font-family:'Fredoka One',cursive; font-size:1.35rem; cursor:pointer; box-shadow:6px 6px 0 var(--dk); transition:transform .12s,box-shadow .12s; letter-spacing:.02em; }
+    .pinky-btn:hover{ transform:translate(-3px,-3px); box-shadow:9px 9px 0 var(--dk); }
+    .pinky-btn:active{ transform:translate(2px,2px); box-shadow:2px 2px 0 var(--dk); }
+    .pinky-btn.done{ background:var(--gr); }
+
+    /* ── POPUP ── */
+    .overlay{ display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:100; align-items:center; justify-content:center; backdrop-filter:blur(4px); }
+    .overlay.show{ display:flex; }
+    .popup{ background:var(--wh); border:5px solid var(--dk); border-radius:28px; padding:2rem 2rem 1.6rem; text-align:center; max-width:300px; width:90%; box-shadow:8px 8px 0 var(--dk); animation:popIn .3s cubic-bezier(.17,.67,.38,1.4); }
+    @keyframes popIn{ from{transform:scale(.4);opacity:0} to{transform:scale(1);opacity:1} }
+    .popup .pe{ font-size:3.5rem; }
+    .popup h3{ font-family:'Fredoka One',cursive; font-size:1.5rem; color:var(--o); margin:.5rem 0 .3rem; }
+    .popup p{ color:#555; font-size:.9rem; line-height:1.5; }
+    .popup .close-btn{ margin-top:1rem; background:var(--y); border:3px solid var(--dk); border-radius:12px; padding:.45rem 1.3rem; font-family:'Fredoka One',cursive; font-size:1rem; cursor:pointer; box-shadow:3px 3px 0 var(--dk); transition:transform .1s; }
+    .popup .close-btn:hover{ transform:scale(1.06); }
+
+    /* CONFETTI */
+    .cp{ position:fixed; pointer-events:none; z-index:200; animation:fall 2.2s ease-in forwards; border-radius:2px; }
+    @keyframes fall{ 0%{transform:translateY(-10px) rotate(0deg);opacity:1} 100%{transform:translateY(105vh) rotate(720deg);opacity:0} }
+
+    .footer{ text-align:center; color:#bbb; font-size:.78rem; font-weight:600; }
+
+    /* shake animation */
+    @keyframes shake{ 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
+    .shake{ animation:shake .5s ease; }
+  </style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="dots"></div>
+<div class="floaters" id="floaters"></div>
+
+<div class="main">
+
+  <!-- HEADER -->
+  <div class="card header">
+    <div class="chip">📣 You Have a Message!</div>
+    <h1>Hey Bestie!! <span class="bounce-emoji">👋</span></h1>
+    <div class="sub">This is an official, very serious, legally binding reminder 😇</div>
+  </div>
+
+  <!-- INTRO MESSAGE -->
+  <div class="card intro-card">
+    <div class="from-tag">💬 Message from your best friend</div>
+    <div class="message-bubble">
+      <div class="hi">Hi!! 🥰</div>
+      <strong>Remember what you promised??</strong> You said you'd treat me once you got paid! 🍕 I haven't forgotten... and I made this page to make sure YOU don't forget either 😄🤞
+    </div>
+    <div class="reply-row">
+      <button class="reply-btn" onclick="reply(this,'😂 Omg I remember!')">😂 Omg I remember!</button>
+      <button class="reply-btn" onclick="reply(this,'🤭 I was hoping you forgot')">🤭 I was hoping you forgot</button>
+      <button class="reply-btn" onclick="reply(this,'💸 Pay day = treat day!')">💸 Pay day = treat day!</button>
+      <button class="reply-btn" onclick="reply(this,'👀 ...who is this')">👀 ...who is this</button>
+    </div>
+    <div id="reply-response"></div>
+  </div>
+
+  <!-- PROMISE METER -->
+  <div class="card meter-card">
+    <h3>📊 Promise Meter</h3>
+    <div class="meter-wrap">
+      <div class="meter-fill" id="meter-fill" style="width:20%"></div>
+    </div>
+    <div class="meter-label" id="meter-label">20% — "I'll think about it..." 🤔</div>
+    <div class="meter-btns">
+      <button class="meter-btn" onclick="setMeter(20,'20% — &quot;I\'ll think about it...&quot; 🤔')">🙈 Maybe...</button>
+      <button class="meter-btn" onclick="setMeter(55,'55% — Considering it seriously! 😏')">🤔 Soon-ish</button>
+      <button class="meter-btn" onclick="setMeter(80,'80% — Almost there! 🔥')">🔥 This month!</button>
+      <button class="meter-btn" onclick="setMeter(100,'100% — IT\'S HAPPENING!! 🎉🍕')">🎉 YES DEAL!</button>
+    </div>
+  </div>
+
+  <!-- WHEN WILL YOU KEEP IT -->
+  <div class="card when-card">
+    <h3>📅 So... When will you keep the promise?</h3>
+    <div class="when-options">
+      <div class="when-btn" onclick="pickWhen(this,'🚨 This week?! You absolute legend!! 🏆 Best bestie ever!!')">
+        <div class="icon">⚡</div><div class="wlabel">This Week!</div>
+      </div>
+      <div class="when-btn" onclick="pickWhen(this,'📅 This month is fine! Just don\'t push it to next month 😤')">
+        <div class="icon">📅</div><div class="wlabel">This Month</div>
+      </div>
+      <div class="when-btn" onclick="pickWhen(this,'😩 NEXT month?? My stomach can\'t wait that long...')">
+        <div class="icon">🐌</div><div class="wlabel">Next Month...</div>
+      </div>
+      <div class="when-btn" onclick="pickWhen(this,'😭 SOMEDAY?! That\'s not an answer!! I want food not promises!!')">
+        <div class="icon">🌀</div><div class="wlabel">Someday 😅</div>
+      </div>
+    </div>
+    <div id="when-response"></div>
+  </div>
+
+
+  <!-- FOOD PICKER -->
+  <div class="card food-card">
+    <h3>🍽️ Pick what you'll treat me with!</h3>
+    <div class="food-grid">
+      <div class="food-btn" onclick="pickFood(this,'🍕','PIZZA!! Great choice!! I already know the place 😏🍕')">
+        <div class="ficon">🍕</div><div class="fname">Pizza</div>
+      </div>
+      <div class="food-btn" onclick="pickFood(this,'🍗','KFC chicken?? Fancy bestie energy!! 🎌✨')">
+        <div class="ficon">🍗</div><div class="fname">KFC</div>
+      </div>
+      <div class="food-btn" onclick="pickFood(this,'🍔','Burger time!! Now we\'re talking!! 🔥🍔')">
+        <div class="ficon">🍔</div><div class="fname">Burgers</div>
+      </div>
+      <div class="food-btn" onclick="pickFood(this,'🍜','Noodles!! Warm, delicious, and amazing!! 🍜🥢')">
+        <div class="ficon">🍜</div><div class="fname">Noodles</div>
+      </div>
+      <div class="food-btn" onclick="pickFood(this,'🌮','Shawarma!! LOVE this for us!! 🌮🎉')">
+        <div class="ficon">🌮</div><div class="fname">Shawarma</div>
+      </div>
+      <div class="food-btn" onclick="pickFood(this,'🎂','Dessert AND dinner?! You\'re the best bestie!! 🎂💛')">
+        <div class="ficon">🎂</div><div class="fname">Full Feast</div>
+      </div>
+    </div>
+    <div id="food-response"></div>
+  </div>
+
+  <!-- EXCUSE GENERATOR -->
+  <div class="card excuse-card">
+    <h3>🤡 Excuse Generator</h3>
+    <div class="sub2">Think you have an excuse? Let me bust it for you 😏</div>
+    <div class="excuse-display" id="excuse-display">Press "Generate Excuse" to see what you were thinking of saying... 👀</div>
+    <div class="excuse-btn-row">
+      <button class="exc-btn" onclick="genExcuse()">🎲 Generate Excuse</button>
+      <button class="exc-btn bust" onclick="bustExcuse()">💥 Bust It!</button>
+    </div>
+  </div>
+
+  <!-- COUNTDOWN -->
+  <div class="card cd-card">
+    <h3>⏳ Counting down to Treat Day!</h3>
+    <div class="cd-grid">
+      <div class="cd-unit"><div class="num" id="cd-d">--</div><div class="un">Days</div></div>
+      <div class="cd-unit"><div class="num" id="cd-h">--</div><div class="un">Hours</div></div>
+      <div class="cd-unit"><div class="num" id="cd-m">--</div><div class="un">Mins</div></div>
+      <div class="cd-unit"><div class="num" id="cd-s">--</div><div class="un">Secs</div></div>
+    </div>
+    <div class="date-row">
+      <label>📅 Set YOUR salary date here!</label>
+      <input type="date" id="salary-date"/>
+    </div>
+    <div class="status-pill"><span class="dot"></span><span id="cd-status">Set your salary date above! 💸</span></div>
+  </div>
+
+  <!-- PINKY PROMISE -->
+  <button class="pinky-btn" id="pinky-btn" onclick="pinkyPromise()">
+    🤙 I Pinky Promise I'll Keep the Treat!
+  </button>
+
+  <div class="footer">Made with 💛 by your bestie who is definitely hungry 🍕</div>
+</div>
+
+<!-- POPUP -->
+<div class="overlay" id="overlay">
+  <div class="popup">
+    <div class="pe" id="p-emoji">🎉</div>
+    <h3 id="p-title">Yay!</h3>
+    <p id="p-msg">Message here</p>
+    <button class="close-btn" onclick="closePopup()">Hehe okay! 😄</button>
+  </div>
+</div>
+
+<script>
+// FLOATERS
+const emojis = ['🍕','🍔','🌮','🍜','🍣','🧁','🍦','🍟','🍩','🎂','💸','🤑','🥗','🧆'];
+const fl = document.getElementById('floaters');
+for(let i=0;i<20;i++){
+  const e = document.createElement('div');
+  e.className = 'floater';
+  e.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+  e.style.cssText = `left:${Math.random()*100}vw;font-size:${1+Math.random()*1.2}rem;
+    animation-duration:${9+Math.random()*14}s;animation-delay:${Math.random()*12}s;`;
+  fl.appendChild(e);
+}
+
+// REPLY BUTTONS
+const replyMsgs = {
+  '😂 Omg I remember!': '😂 Of course you do!! Now let\'s plan it!!',
+  '🤭 I was hoping you forgot': '🤭 Nice try bestie!! I will NEVER forget food!!',
+  '💸 Pay day = treat day!': '💸 YES!! That\'s the rule!! You get it!!',
+  '👀 ...who is this': '👀 It\'s your conscience!! Time to treat your bestie!!'
+};
+function reply(btn, key){
+  document.querySelectorAll('.reply-btn').forEach(b=>b.classList.remove('lit'));
+  btn.classList.add('lit');
+  const r = document.getElementById('reply-response');
+  r.style.display = 'block';
+  r.textContent = '→ ' + replyMsgs[key];
+  confetti(30);
+}
+
+// PROMISE METER
+function setMeter(val, label){
+  document.getElementById('meter-fill').style.width = val+'%';
+  document.getElementById('meter-label').textContent = label;
+  if(val===100){ confetti(60); showPopup('🎉','SHE SAID YES!!','The treat is officially happening!! Mark your calendars!! 🍕🎊'); }
+}
+
+// WHEN WILL YOU KEEP IT
+function pickWhen(btn, msg){
+  document.querySelectorAll('.when-btn').forEach(b=>b.classList.remove('picked'));
+  btn.classList.add('picked');
+  const r = document.getElementById('when-response');
+  r.style.display = 'block';
+  r.textContent = msg;
+  confetti(25);
+}
+
+function pickMood(btn, emoji, _){
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const r = document.getElementById('mood-response');
+  r.style.display = 'block';
+  r.textContent = moodMsgs[emoji];
+  confetti(20);
+}
+
+// FOOD PICKER
+let chosenFood = null;
+function pickFood(btn, emoji, msg){
+  document.querySelectorAll('.food-btn').forEach(b=>b.classList.remove('chosen'));
+  btn.classList.add('chosen');
+  chosenFood = emoji;
+  const r = document.getElementById('food-response');
+  r.style.display = 'block';
+  r.textContent = msg;
+  confetti(30);
+}
+
+// EXCUSE GENERATOR
+const excuses = [
+  "I forgot when payday was 💳",
+  "I'm saving up for something 🐷",
+  "It's too hot to go outside 🥵",
+  "I have a headache 🤕",
+  "The restaurant is too far 📍",
+  "I already ate 🤷",
+  "Maybe next week? 📅",
+  "My wallet is at home 👜",
+  "It's raining 🌧️",
+  "I'm on a diet 🥗"
+];
+const busts = [
+  "Payday notification says otherwise!! 📱💸",
+  "You're saving?! But you promised MEEE!! 🥺",
+  "It's called AIR CONDITIONING bestie!! 🌬️",
+  "Food cures headaches!! Science fact!! 🍕💊",
+  "That's what bikes and cabs are for!! 🛵",
+  "There's always room for treat food!! 😤",
+  "You said next week LAST week!! ⏰",
+  "Google Pay exists!! 📲",
+  "Umbrellas were invented for THIS!! ☂️",
+  "A treat doesn't break a diet!! 🎉"
+];
+let currentExcuseIdx = -1;
+function genExcuse(){
+  currentExcuseIdx = Math.floor(Math.random()*excuses.length);
+  const el = document.getElementById('excuse-display');
+  el.classList.remove('crossed');
+  el.textContent = '"' + excuses[currentExcuseIdx] + '"';
+  el.style.color = '';
+}
+function bustExcuse(){
+  if(currentExcuseIdx === -1){ genExcuse(); return; }
+  const el = document.getElementById('excuse-display');
+  el.classList.add('crossed');
+  el.style.color = '#aaa';
+  setTimeout(()=>{
+    el.classList.remove('crossed');
+    el.style.color = '#e53935';
+    el.textContent = '🚫 BUSTED: ' + busts[currentExcuseIdx];
+    el.classList.add('shake');
+    setTimeout(()=>el.classList.remove('shake'),600);
+    confetti(20);
+  }, 350);
+}
+
+// COUNTDOWN
+let targetDate = null;
+const saved = localStorage.getItem('treatDate2');
+if(saved){ document.getElementById('salary-date').value = saved; targetDate = new Date(saved+'T09:00:00'); }
+
+document.getElementById('salary-date').addEventListener('change', function(){
+  targetDate = new Date(this.value+'T09:00:00');
+  localStorage.setItem('treatDate2', this.value);
+});
+function tick(){
+  if(!targetDate) return;
+  const diff = targetDate - new Date();
+  const g = id => document.getElementById(id);
+  if(diff <= 0){
+    ['cd-d','cd-h','cd-m','cd-s'].forEach(id=>g(id).textContent='0');
+    g('cd-status').textContent = '🎉 SALARY DAY IS HERE!! TIME TO TREAT!! 🍕';
+  } else {
+    g('cd-d').textContent = Math.floor(diff/86400000);
+    g('cd-h').textContent = String(Math.floor((diff%86400000)/3600000)).padStart(2,'0');
+    g('cd-m').textContent = String(Math.floor((diff%3600000)/60000)).padStart(2,'0');
+    g('cd-s').textContent = String(Math.floor((diff%60000)/1000)).padStart(2,'0');
+    const d = Math.floor(diff/86400000);
+    g('cd-status').textContent = d===0 ? '🔥 TODAY!! GO TREAT YOUR BESTIE!!' : `${d} day${d!==1?'s':''} to go! 🍽️`;
+  }
+}
+setInterval(tick, 1000); tick();
+
+// PINKY PROMISE
+let promised = false;
+function pinkyPromise(){
+  promised = !promised;
+  const btn = document.getElementById('pinky-btn');
+  if(promised){
+    btn.textContent = '✅ Promise Locked In!! 🤙💛';
+    btn.classList.add('done');
+    confetti(80);
+    showPopup('🤙','PINKY PROMISE MADE!!','It\'s official now!! No going back!! Treat is LOCKED IN!! 🍕🎉💛');
+  } else {
+    btn.textContent = '🤙 I Pinky Promise I\'ll Keep the Treat!';
+    btn.classList.remove('done');
+  }
+}
+
+// POPUP
+function showPopup(emoji, title, msg){
+  document.getElementById('p-emoji').textContent = emoji;
+  document.getElementById('p-title').textContent = title;
+  document.getElementById('p-msg').textContent = msg;
+  document.getElementById('overlay').classList.add('show');
+}
+function closePopup(){ document.getElementById('overlay').classList.remove('show'); }
+document.getElementById('overlay').addEventListener('click', e=>{ if(e.target.id==='overlay') closePopup(); });
+
+// CONFETTI
+function confetti(n){
+  const cols = ['#FFD93D','#FF6B35','#FF4D6D','#845EC2','#4FC3F7','#56CFB2'];
+  for(let i=0;i<n;i++){
+    const c = document.createElement('div');
+    c.className = 'cp';
+    c.style.cssText = `left:${5+Math.random()*90}vw;top:0;
+      background:${cols[Math.floor(Math.random()*cols.length)]};
+      animation-delay:${Math.random()*.9}s;
+      width:${5+Math.random()*9}px;height:${5+Math.random()*9}px;
+      border-radius:${Math.random()>.5?'50%':'3px'};
+      transform:rotate(${Math.random()*360}deg);`;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(), 3000);
+  }
+}
+</script>
+</body>
+</html>
